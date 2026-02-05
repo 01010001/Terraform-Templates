@@ -1,0 +1,8 @@
+vsphere_server   = "vcenter.local"
+vsphere_user     = "administrator@local"
+vsphere_password = ""
+datacenter       = "datacenter"
+datastore        = "datastore1"
+host             = "folder/hostip"
+network_name     = "VM Network"
+rhel_name        = "rheltemplatefromterraform"

@@ -1,0 +1,8 @@
+vsphere_server = "127.0.0.1:8989"
+vsphere_user = "user"
+vsphere_password = "pass"
+datacenter = "DC0"
+host = "DC0_C0"
+folder = "templatefolder"
+datastore = "LocalDS_0"
+network_name = "VM Network"
