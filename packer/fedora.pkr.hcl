@@ -16,35 +16,42 @@ source "virtualbox-iso" "fedora" {
   ssh_timeout          = "20m"
   http_directory       = "http"
   
-  # Fedora often requires 'inst.ks' instead of just 'ks'
-  boot_command = [
-    "<tab> inst.ks=http://{{ .HTTPIP }}:{{ .HTTPPort }}/ks.cfg<enter><wait>"
-  ]
-  
-  shutdown_command     = "echo 'password123' | sudo -S /sbin/halt -h -p"
-  format               = "ova"
-  output_directory     = "../builds"
-  guest_additions_mode = "upload" # Uploads the ISO to the guest
-}
+  # --- DISK OPTIMIZATION START ---
+  disk_size            = 15360  # 10 GB (Minimum viable size)
+  headless             = false  # Keep false to see errors, set true later
+  # --- DISK OPTIMIZATION END ---
 
+  # --- LOCATION CHANGE START ---
+  output_directory     = "F:/virtualbox-builds/fedora" # Moves build artifacts to F:
+  # --- LOCATION CHANGE END ---
+
+  boot_wait    = "5s"
+  boot_command = [
+    "<up>e<down><down><end>",
+    " inst.ks=http://{{ .HTTPIP }}:{{ .HTTPPort }}/ks.cfg inst.text nomodeset<enter>",
+    "<leftCtrlOn>x<leftCtrlOff>"
+  ]
+  shutdown_command     = "echo 'password123' | sudo -S /sbin/halt -h -p"
+  guest_additions_mode = "upload"
+  format               = "ova"
+
+  vboxmanage = [
+    ["modifyvm", "{{.Name}}", "--memory", "2048"],
+    ["modifyvm", "{{.Name}}", "--cpus", "1"]
+  ]
+}
 
 build {
   sources = ["source.virtualbox-iso.fedora"]
 
+  # SIMPLIFIED PROVISIONER (Native Fedora Packages)
   provisioner "shell" {
     inline = [
-      # Install dependencies for Guest Additions
-      "sudo dnf install -y kernel-devel kernel-headers make gcc perl bzip2 elfutils-libelf-devel",
-      
-      # Mount and install the Guest Additions
-      "sudo mount -o loop /home/admin/VBoxGuestAdditions.iso /mnt",
-      "sudo /mnt/VBoxLinuxAdditions.run --nox11",
-      "sudo umount /mnt",
-      "rm /home/admin/VBoxGuestAdditions.iso",
-      
-      # Cleanup and update
+      "sudo dnf update -y",
+      # Install the Guest Additions from Fedora's official repo
+      "sudo dnf install -y virtualbox-guest-additions",
       "sudo dnf clean all",
-      "sudo dnf update -y"
+      "sudo rm -rf /var/cache/dnf"
     ]
   }
 }

@@ -1,1 +1,3 @@
 packer/packer_cache
+builds/
+terraform/packer-fedora-1770485698.ova
