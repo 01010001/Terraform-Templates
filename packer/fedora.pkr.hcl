@@ -4,11 +4,15 @@ packer {
       version = "~> 1"
       source  = "github.com/hashicorp/virtualbox"
     }
+    vagrant = {
+      version = "~> 1"
+      source  = "github.com/hashicorp/vagrant"
+    }
   }
 }
 
 source "virtualbox-iso" "fedora" {
-  guest_os_type        = "Fedora_64"  # Changed from RedHat_64
+  guest_os_type        = "Fedora_64"
   iso_url              = "https://archive.fedoraproject.org/pub/archive/fedora/linux/releases/39/Server/x86_64/iso/Fedora-Server-dvd-x86_64-39-1.5.iso" 
   iso_checksum         = "file:https://archive.fedoraproject.org/pub/archive/fedora/linux/releases/39/Server/x86_64/iso/Fedora-Server-39-1.5-x86_64-CHECKSUM"
   ssh_username         = "admin"
@@ -16,14 +20,9 @@ source "virtualbox-iso" "fedora" {
   ssh_timeout          = "20m"
   http_directory       = "http"
   
-  # --- DISK OPTIMIZATION START ---
-  disk_size            = 15360  # 10 GB (Minimum viable size)
-  headless             = false  # Keep false to see errors, set true later
-  # --- DISK OPTIMIZATION END ---
-
-  # --- LOCATION CHANGE START ---
-  output_directory     = "F:/virtualbox-builds/fedora" # Moves build artifacts to F:
-  # --- LOCATION CHANGE END ---
+  disk_size            = 15360
+  headless             = false
+  output_directory     = "F:/virtualbox-builds2/fedora"
 
   boot_wait    = "5s"
   boot_command = [
@@ -33,7 +32,7 @@ source "virtualbox-iso" "fedora" {
   ]
   shutdown_command     = "echo 'password123' | sudo -S /sbin/halt -h -p"
   guest_additions_mode = "upload"
-  format               = "ova"
+  # REMOVED: format = "ova"  # This was forcing OVA output
 
   vboxmanage = [
     ["modifyvm", "{{.Name}}", "--memory", "2048"],
@@ -44,14 +43,22 @@ source "virtualbox-iso" "fedora" {
 build {
   sources = ["source.virtualbox-iso.fedora"]
 
-  # SIMPLIFIED PROVISIONER (Native Fedora Packages)
   provisioner "shell" {
     inline = [
       "sudo dnf update -y",
-      # Install the Guest Additions from Fedora's official repo
       "sudo dnf install -y virtualbox-guest-additions",
+      # Enable and start the guest additions service
+      "sudo systemctl enable vboxservice",
+      "sudo systemctl start vboxservice || true",
       "sudo dnf clean all",
       "sudo rm -rf /var/cache/dnf"
     ]
+  }
+
+  # ADD THIS: Convert to Vagrant .box format
+  post-processor "vagrant" {
+    output               = "F:/virtualbox-builds/fedora-{{timestamp}}.box"
+    compression_level    = 6
+    keep_input_artifact  = false  # Remove intermediate files to save space
   }
 }

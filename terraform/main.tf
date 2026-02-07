@@ -1,12 +1,12 @@
 resource "virtualbox_vm" "fedora_node" {
   name   = "fedora-39"
-  image  = "http://localhost:8000/packer-fedora-1770485698.ova"
+  image  = "http://localhost:8000/builds/packer-fedora-1770485698.ova"
   cpus   = 2
   memory = "2048 mib"
 
   network_adapter {
-    type           = "hostonly"
-    host_interface = "vboxnet0"
+    type           = "nat"
+    
   }
 
   provisioner "remote-exec" {
