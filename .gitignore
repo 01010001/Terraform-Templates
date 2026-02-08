@@ -2,3 +2,5 @@ packer/packer_cache
 builds/
 terraform/packer-fedora-1770485698.ova
 terraform/fedora-1770492512.box
+packer/downloaded_iso_path
+terraform/.terraform
