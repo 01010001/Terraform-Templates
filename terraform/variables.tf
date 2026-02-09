@@ -11,7 +11,7 @@ variable "pm_user" {
 variable "pm_password" {
   type      = string
   sensitive = true
-  default   = "password" 
+  default   = "password"
 }
 
 variable "vm_name" {

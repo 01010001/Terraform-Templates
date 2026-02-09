@@ -3,4 +3,13 @@ builds/
 terraform/packer-fedora-1770485698.ova
 terraform/fedora-1770492512.box
 packer/downloaded_iso_path
-terraform/.terraform
+**/.terraform/*
+terraform/terraform.tfvars
+terraform/*.tfstate
+terraform/*.tfstate.*
+terraform/*.plan
+terraform/*.tfplan
+terraform/*_override.tf
+terraform/*_override.tf.json
+terraform/crash.log
+terraform/crash.*.log
